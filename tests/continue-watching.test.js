@@ -17,7 +17,7 @@ const context={
   },
   N:p=>prompt=p,ue:m=>message=m,Ti:(_,title)=>title,Ai:()=>"",We:(_,kind,id)=>kind+"/"+id,de:x=>({...x})
 };
-vm.runInNewContext(section("seasonRecords","Di")+section("et","tt")+section("xn","An"),context);
+vm.runInNewContext(section("seasonRecords","Di")+section("libraryPoster","seriesArtwork")+section("et","tt")+section("xn","An"),context);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const row=id=>({id,title:"E"+id,episode_num:id});
 const saved=id=>({sourceId:"src",view:"episode",uid:"src:episode:"+id,episodeId:id,seasonNumber:1,seriesTitle:"Series",_resume:{currentTime:300}});

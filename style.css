@@ -4857,3 +4857,10 @@ body.tvn-theme-aurora .content-card:focus {
 .category-btn.category-kind-series.active {
   background: rgba(101, 199, 219, 0.2) !important;
 }
+
+.poster-card.poster-card--title-overlay .poster img.series-placeholder {
+  object-fit: contain !important;
+  box-sizing: border-box;
+  padding: 24%;
+  opacity: .55;
+}
