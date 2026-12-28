@@ -1,6 +1,6 @@
 {
   "id": "com.rougetrader1.tvmod",
-  "version": "1.0.83",
+  "version": "1.0.85",
   "vendor": "SaqlainRaza",
   "type": "web",
   "main": "index.html",
@@ -8,6 +8,7 @@
   "appDescription": "IPTV player for LG webOS",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
+  "splashBackground": "startup-splash.png",
   "iconColor": "#151a23",
   "bgColor": "#151a23",
   "transparent": false,

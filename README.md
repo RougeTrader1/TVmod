@@ -1,3 +1,9 @@
+## TVmod releases on LivingTV
+
+Update the version in `appinfo.json` and run `pwsh -File ./deploy.ps1 -Notes "Summary of changes"` or run `install-tv.bat` without arguments. This workstation uses PowerShell 7, Git Credential Manager, the local webOS CLI and the LivingTV profile. Review changes first. The command tests and packages the runtime, commits the listed app files, tests and release documentation, pushes main and a version tag to RougeTrader1/TVmod, verifies the GitHub Release IPK and installs it in place. Other new files need explicit inclusion. The repository and downloads are public.
+
+Use `-ArchiveOnly` for an already verified build with its matching acceptance directory. Retry installation from a clean checkout with the local package and stage retained. An explicit device argument to the batch file installs locally without publishing.
+
 # TVmod (webOS IPTV Player)
 
 An optimized, full-featured IPTV player designed specifically for **LG webOS Smart TVs** (compatible with older webOS 3.x+ versions as well as modern versions).
@@ -66,6 +72,8 @@ node tests/live-stall-watchdog.test.js
 ```
 
 ## 📦 How to Build the App
+
+Set the release version in `appinfo.json`. Use a patch bump for fixes, a minor bump for backward-compatible features, and a major bump for breaking changes. The build and Windows installer use this version in the IPK filename.
 
 The project contains automated build chains for **Windows**, **macOS**, and **Linux**. The build pipeline:
 

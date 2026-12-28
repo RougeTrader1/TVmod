@@ -1,25 +1,31 @@
 @echo off
 setlocal EnableDelayedExpansion
+if "%~1"=="" (
+    pwsh -NoProfile -File "%~dp0deploy.ps1"
+    exit /b !errorlevel!
+)
 title TVmod webOS TV Installer
 color 0A
 
 cd /d "%~dp0"
 
-set "APP_ID=com.rougetrader1.tvmod"
+set "APP_ID="
+set "APP_VERSION="
+for /f "tokens=1,2" %%A in ('powershell.exe -NoProfile -Command "$manifest = ConvertFrom-Json (Get-Content -Raw -LiteralPath appinfo.json); if ($manifest.id -and $manifest.version) { Write-Output ($manifest.id + ' ' + $manifest.version) }"') do (
+    set "APP_ID=%%A"
+    set "APP_VERSION=%%B"
+)
+if not defined APP_VERSION (
+    echo ERROR: Could not read the app ID and version from appinfo.json.
+    exit /b 1
+)
+
 set "DEVICE=%~1"
 set "IPK_FILE=%~2"
 
 if "%DEVICE%"=="" set "DEVICE=tv"
 
-if "%IPK_FILE%"=="" (
-    if exist "build\com.rougetrader1.tvmod_1.0.83_all.ipk" (
-        set "IPK_FILE=build\com.rougetrader1.tvmod_1.0.0_all.ipk"
-    ) else (
-        for /f "delims=" %%F in ('dir /b /o-d "build\*.ipk" 2^>nul') do (
-            if not defined IPK_FILE set "IPK_FILE=build\%%F"
-        )
-    )
-)
+if not defined IPK_FILE set "IPK_FILE=build\%APP_ID%_%APP_VERSION%_all.ipk"
 
 echo.
 echo ============================================
@@ -27,6 +33,7 @@ echo  Stream Deck - LG webOS TV Installer
 echo ============================================
 echo  Device : %DEVICE%
 echo  App ID : %APP_ID%
+echo  Package: "%IPK_FILE%"
 echo.
 
 where ares-install >nul 2>&1
@@ -47,16 +54,10 @@ if errorlevel 1 (
     goto :eof
 )
 
-if not defined IPK_FILE (
-    echo No IPK found under build\
-    echo Run build.bat first.
-    echo.
-    goto :eof
-)
-
 if not exist "%IPK_FILE%" (
     echo ERROR: IPK file not found:
     echo   %IPK_FILE%
+    echo Run build.bat to build the current version or pass an IPK path.
     echo.
     goto :eof
 )
@@ -78,9 +79,6 @@ if errorlevel 1 (
 )
 
 echo.
-echo Removing old app (if installed)...
-ares-install --device "%DEVICE%" --remove "%APP_ID%" >nul 2>&1
-
 echo Installing IPK:
 echo   %IPK_FILE%
 ares-install --device "%DEVICE%" "%IPK_FILE%"

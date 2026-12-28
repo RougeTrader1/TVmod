@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TVmod</title>
-    <link rel="stylesheet" href="style.css" />
+    <style>html { background: #0f131a; }</style>
     <!-- On-screen error capture — runs before everything else so any crash is visible on the TV -->
     <script>
       (function () {
@@ -29,8 +29,6 @@
 
         window.onerror = function (msg, src, line, col) {
           showError("JS ERROR @ " + (src || "?").split("/").pop() + ":" + line + "  " + msg);
-          if (window._sd)
-            window._sd("ERROR: " + msg + " @ " + (src || "?").split("/").pop() + ":" + line);
           return false;
         };
 
@@ -46,93 +44,28 @@
     </script>
     <!-- Redirect before loading large playback libraries when no source exists. -->
     <script>
-      (function () {
+      var hasStartupSource = (function () {
         try {
           var raw = localStorage.getItem("tvn_sources");
-          var arr = raw ? JSON.parse(raw) : [];
-          if (!arr || !arr.length) {
-            window.location.replace("login.html");
-          }
-        } catch (e) {
-          window.location.replace("login.html");
+          var sources = raw ? JSON.parse(raw) : [];
+          return Array.isArray(sources) && sources.length > 0;
+        } catch (error) {
+          return false;
         }
       })();
+      if (!hasStartupSource) window.location.replace("login.html");
     </script>
-    <script src="polyfills.js"></script>
-    <script>
-      if (window._sd) window._sd("polyfills OK");
-    </script>
-    <script src="hls.min.js"></script>
-    <script>
-      if (window._sd) window._sd("hls.min.js OK");
-    </script>
-    <script>
-      (function () {
-        var video = document.createElement("video");
-        if (!video.canPlayType || !video.canPlayType("video/mp2t")) {
-          document.write('<script src="mpegts.min.js"><\/script>');
-        }
-      })();
-    </script>
-    <script>
-      if (window._sd) window._sd("mpegts OK — app.js loading...");
-    </script>
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <!-- STATIC diagnostic panel — visible immediately, before any JS runs.
-         app.js hides it once init completes successfully. -->
-    <div
-      id="static-diag"
-      style="
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 99999;
-        background: #0a0e14;
-        padding: 60px 80px;
-        overflow-y: auto;
-      "
-    >
-      <div style="color: #4af; font: bold 42px sans-serif; margin-bottom: 24px">TVmod</div>
-      <div
-        id="static-diag-status"
-        style="color: #7fffd4; font: 30px monospace; margin-bottom: 20px"
-      >
-        Loading scripts...
+    <div id="startup-loader" class="startup-loader" role="status" aria-live="polite">
+      <div class="startup-loader-card">
+        <img class="startup-loader-logo" src="new-logo.png" alt="" />
+        <div class="loading-orbit" aria-hidden="true"><i></i></div>
+        <p>Loading your TV experience</p>
+        <span>Please wait</span>
       </div>
-      <div style="color: #888; font: 24px sans-serif; margin-bottom: 30px">
-        If this stays visible, JavaScript is not running. Check install.
-      </div>
-      <ul
-        id="static-diag-log"
-        style="
-          list-style: none;
-          padding: 0;
-          margin: 0;
-          font: 26px monospace;
-          color: #ffe4b5;
-          line-height: 1.8;
-        "
-      ></ul>
     </div>
-    <script>
-      (function () {
-        function sd(msg) {
-          var el = document.getElementById("static-diag-status");
-          if (el) el.textContent = msg;
-          var ul = document.getElementById("static-diag-log");
-          if (ul) {
-            var li = document.createElement("li");
-            li.textContent = msg;
-            ul.appendChild(li);
-          }
-        }
-        window._sd = sd;
-        sd("polyfills loading...");
-      })();
-    </script>
 
     <!-- On-screen error overlay — flush any errors that fired before this DOM existed -->
     <div
@@ -498,15 +431,6 @@
       </main>
     </div>
 
-    <div id="startup-loader" class="startup-loader" role="status" aria-live="polite">
-      <div class="startup-loader-card">
-        <img class="startup-loader-logo" src="new-logo.png" alt="" />
-        <div class="loading-orbit" aria-hidden="true"><i></i></div>
-        <p>Loading your TV experience</p>
-        <span>Please wait</span>
-      </div>
-    </div>
-
     <div id="overlay-player" class="overlay-player">
       <video id="overlay-video" autoplay></video>
       <div id="overlay-status" class="overlay-status"></div>
@@ -624,8 +548,18 @@
       </div>
     </div>
 
-    <script src="live-stall-watchdog.js"></script>
-    <script src="app.js"></script>
-  <script src="player-fixes.js"></script>
+    <script defer src="polyfills.js"></script>
+    <script>
+      if (hasStartupSource) {
+        document.write('<script defer src="hls.min.js"><\/script>');
+        var startupVideo = document.getElementById("overlay-video");
+        if (!startupVideo.canPlayType || !startupVideo.canPlayType("video/mp2t")) {
+          document.write('<script defer src="mpegts.min.js"><\/script>');
+        }
+      }
+    </script>
+    <script defer src="live-stall-watchdog.js"></script>
+    <script defer src="app.js" onerror="window.onerror('Could not load app.js', 'app.js', 0)"></script>
+    <script defer src="player-fixes.js"></script>
   </body>
 </html>

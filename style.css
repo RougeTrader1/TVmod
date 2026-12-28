@@ -69,16 +69,6 @@ input:focus {
   background:
     radial-gradient(circle at 50% 42%, rgba(48, 92, 148, 0.22), transparent 34%),
     linear-gradient(180deg, #141923 0%, #0f131a 100%);
-  opacity: 1;
-  visibility: visible;
-  -webkit-transition: opacity 240ms ease, visibility 240ms ease;
-  transition: opacity 240ms ease, visibility 240ms ease;
-}
-
-#startup-loader.startup-loader-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .startup-loader-card {

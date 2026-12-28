@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TVmod – Add Source</title>
+    <style>html { background: #080b10; }</style>
     <link rel="stylesheet" href="style.css" />
     <script>
       // Runs before every other script: any load/parse/runtime error becomes
@@ -26,7 +27,6 @@
         return false;
       };
     </script>
-    <script src="polyfills.js"></script>
     <style>
       /* ── login page layout ─────────────────────────────────── */
       html,
@@ -553,6 +553,7 @@
     </div>
     <!-- /login-page -->
 
-    <script src="login.js"></script>
+    <script defer src="polyfills.js"></script>
+    <script defer src="login.js"></script>
   </body>
 </html>
