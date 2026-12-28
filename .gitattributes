@@ -1,0 +1,10 @@
+# Preserve the exact pre-fork TV runtime bytes across checkouts.
+*.html -text
+*.css -text
+/appinfo.json -text
+/app.js -text
+/login.js -text
+/player-fixes.js -text
+/live-stall-watchdog.js -text
+/polyfills.js -text
+/*.min.js -text
