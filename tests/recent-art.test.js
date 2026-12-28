@@ -36,3 +36,16 @@ setImmediate(()=>{
   assert.equal(ctx.seriesArtwork([...rows,{series_id:6,name:"Show"}])({seriesTitle:"Show"}),"");
   console.log("Recently Watched series artwork passed");
 });
+
+vm.runInNewContext(section("watchingShelf","At"),ctx);
+ctx.z=String;
+assert(code.includes('watchingShelf("Continue watching",r)'));
+const resumed=episodes.map(r=>Object.freeze({...r,_resume:Object.freeze({currentTime:300,duration:2400})}));
+const before=JSON.stringify(resumed);
+const shelf=ctx.watchingShelf("Continue watching",[...resumed,movie]);
+assert.equal((shelf.match(/data-series-art=/g)||[]).length,3);
+assert.equal((shelf.match(/poster-badge--resume/g)||[]).length,3);
+assert(shelf.includes(ctx.wt(movie)) && !shelf.includes("thumbnail"));
+assert.equal(JSON.stringify(resumed),before);
+resumed.forEach(r=>assert.strictEqual(records[r.uid],r));
+console.log("Continue Watching artwork and resume records passed");
